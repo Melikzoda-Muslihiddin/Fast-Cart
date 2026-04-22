@@ -4,7 +4,7 @@ import { X, RefreshCw, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
 import { useCartStore } from '../../shared/store/useCartStore';
 
 const IMAGE_BASE_URL = 'https://store-api.softclub.tj/images/';
-const PROMO_CODE = 'Ma botm';
+const PROMO_CODE = 'Botoi ustod Muhammadsurur';
 const DISCOUNT_RATE = 0.05;
 
 export const CartPage = () => {
@@ -68,11 +68,11 @@ export const CartPage = () => {
   return (
     <div className="max-w-[1250px] mx-auto px-4 lg:px-8 py-8 font-poppins relative">
 
-      {/* Модалка "Ma botm" Easter Egg */}
+      {/* Модалка "Botoi ustod Muhammadsurur" Easter Egg */}
       {showBotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
           <div className="relative bg-gradient-to-br from-[#DB4444] to-[#8b0000] text-white rounded-2xl px-12 py-14 text-center shadow-2xl max-w-sm w-full mx-4 animate-bounce-once">
-            <div className="text-[96px] font-black leading-none tracking-widest mb-4">BOT</div>
+            <div className="text-[96px] font-black leading-none tracking-widest mb-4">BOT'S</div>
             <p className="text-xl font-semibold mb-2">🎉 Промокод применён!</p>
             <p className="text-sm opacity-80">Скидка 5% успешно активирована. Вы — бот?</p>
             <div className="mt-6 text-3xl animate-spin inline-block">🤖</div>

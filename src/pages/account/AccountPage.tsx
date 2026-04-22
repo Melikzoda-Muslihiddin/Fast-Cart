@@ -3,8 +3,11 @@ import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import {useAuthStore} from '../../shared/store/useAuthStore';
 
-// Схема валидации (Адрес больше не обязателен, чтобы не блокировать форму)
+/**
+ * Схема валидации для страницы профиля.
+ */
 const ProfileSchema = Yup.object().shape({
   firstName: Yup.string().required('First name is required'),
   lastName: Yup.string().required('Last name is required'),
@@ -21,10 +24,11 @@ const ProfileSchema = Yup.object().shape({
 
 export default function AccountPage() {
   const navigate = useNavigate();
+  const { token } = useAuthStore(); // Получаем токен из глобального хранилища (zustand)
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   
-  // Твой реальный ID (пока захардкодим для надежности)
+  // Твой реальный ID (захардкожен согласно структуре проекта)
   const USER_ID = 'ee81dbfe-739a-41b3-a79b-6c5a64a5ce24';
   
   const [userData, setUserData] = useState({
@@ -37,17 +41,21 @@ export default function AccountPage() {
     confirmNewPassword: '',
   });
 
-  // Загрузка данных при открытии страницы
+  /**
+   * Эффект для загрузки данных профиля при монтировании.
+   * Использует токен для авторизации запроса.
+   */
   useEffect(() => {
     const fetchUserData = async () => {
+      if (!token) {
+        console.warn("Токен отсутствует в useAuthStore. Доступ может быть ограничен.");
+        setIsLoading(false);
+        return;
+      }
+
       try {
         setIsLoading(true);
-        const token = localStorage.getItem('token'); 
         
-        if (!token) {
-          console.warn("Нет токена! Запрос может упасть с 401.");
-        }
-
         const response = await axios.get(`https://store-api.softclub.tj/UserProfile/get-user-profile-by-id?id=${USER_ID}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
@@ -58,7 +66,7 @@ export default function AccountPage() {
           firstName: profile.firstName || '', 
           lastName: profile.lastName || '',
           email: profile.email || '', 
-          address: '', // Адреса нет в ответе API, оставляем пустым
+          address: '', // Поле отсутствует в API, оставляем пустым
           currentPassword: '',
           newPassword: '',
           confirmNewPassword: '',
@@ -72,14 +80,14 @@ export default function AccountPage() {
     };
 
     fetchUserData();
-  }, []);
+  }, [token]);
 
   return (
-    <div className="max-w-[1250px] mx-auto px-4 py-10 font-poppins relative">
+    <div className="max-w-312.5 mx-auto px-4 py-10 font-poppins relative">
       
-      {/* Toast успешного сохранения */}
+      {/* Уведомление об успешном обновлении */}
       {showSuccessToast && (
-        <div className="fixed top-20 left-1/2 transform -translate-x-1/2 z-[999] bg-green-500 text-white px-8 py-4 rounded-md shadow-lg animate-bounce">
+        <div className="fixed top-20 left-1/2 transform -translate-x-1/2 z-999 bg-green-500 text-white px-8 py-4 rounded-md shadow-lg animate-bounce">
           <p className="font-medium text-lg">Profile Updated Successfully! 🎉</p>
         </div>
       )}
@@ -96,8 +104,8 @@ export default function AccountPage() {
 
       <div className="flex flex-col md:flex-row gap-10">
         
-        {/* ================= САЙДБАР (С Рабочей Навигацией) ================= */}
-        <aside className="w-full md:w-64 flex-shrink-0">
+        {/* Сайдбар */}
+        <aside className="w-full md:w-64 shrink-0">
           <div className="mb-6">
             <h3 className="font-semibold text-lg mb-4">Manage My Account</h3>
             <ul className="space-y-2 pl-4">
@@ -109,7 +117,7 @@ export default function AccountPage() {
           <div className="mb-6">
             <h3 className="font-semibold text-lg mb-4">My Orders</h3>
             <ul className="space-y-2 pl-4">
-              {/* РАБОЧАЯ ССЫЛКА НА CHECKOUT */}
+
               <li 
                 onClick={() => navigate('/checkout')}
                 className="text-gray-500 hover:text-[#DB4444] cursor-pointer transition font-medium"
@@ -123,7 +131,7 @@ export default function AccountPage() {
           <div>
             <h3 className="font-semibold text-lg mb-4">My WishList</h3>
             <ul className="space-y-2 pl-4">
-               {/* РАБОЧАЯ ССЫЛКА НА WISHLIST */}
+
               <li 
                 onClick={() => navigate('/wishlist')}
                 className="text-gray-500 hover:text-[#DB4444] cursor-pointer transition font-medium"
@@ -134,7 +142,7 @@ export default function AccountPage() {
           </div>
         </aside>
 
-        {/* ================= ФОРМА ================= */}
+        {/* Форма редактирования профиля */}
         <div className="flex-1 bg-white shadow-[0_0_15px_rgba(0,0,0,0.05)] rounded-md p-8 md:p-12">
           <h2 className="text-[#DB4444] text-xl font-medium mb-8">Edit Your Profile</h2>
 
@@ -149,34 +157,48 @@ export default function AccountPage() {
               validationSchema={ProfileSchema}
               onSubmit={async (values, { setFieldValue, setFieldTouched }) => {
                 try {
-                  const token = localStorage.getItem('token');
+                  /* 
+                    Формируем FormData для отправки на сервер. 
+                    Важно: используем PascalCase для ключей согласно спецификации API.
+                  */
+                  const formData = new FormData();
+
+                  formData.append('FirstName', values.firstName);
+                  formData.append('LastName', values.lastName);
+                  formData.append('Email', values.email);
                   
-                  // РЕАЛЬНЫЙ ЗАПРОС НА СОХРАНЕНИЕ
-                  await axios.put('https://store-api.softclub.tj/UserProfile/update-user-profile', {
-                    id: USER_ID,
-                    firstName: values.firstName,
-                    lastName: values.lastName,
-                    email: values.email,
-                    phoneNumber: "",
-                    dob: "0001-01-01"
-                  }, {
-                    headers: { Authorization: `Bearer ${token}` }
+                  // Заглушки для обязательных полей
+                  formData.append('PhoneNumber', "000000000");
+                  formData.append('Dob', "2000-01-01");
+                  
+                  /*
+                    Сервер требует наличие файла. Отправляем пустой Blob.
+                    Примечание: мы не устанавливаем Content-Type вручную, 
+                    чтобы Axios автоматически добавил boundary для FormData.
+                  */
+                  formData.append('Image', new Blob([''], { type: 'image/jpeg' }), 'empty.jpg');
+
+                  await axios.put('https://store-api.softclub.tj/UserProfile/update-user-profile', formData, {
+                    headers: { 
+                      'Authorization': `Bearer ${token}` 
+                    }
                   });
 
-                  // Если запрос прошел успешно:
+                  // Показываем уведомление и очищаем поля пароля
                   setShowSuccessToast(true);
                   setTimeout(() => setShowSuccessToast(false), 3000);
                   
-                  // Очищаем пароли
+
                   setFieldValue('currentPassword', '');
                   setFieldValue('newPassword', '');
                   setFieldValue('confirmNewPassword', '');
+                  
                   setFieldTouched('newPassword', false);
                   setFieldTouched('confirmNewPassword', false);
 
                 } catch (error) {
-                  console.error('Ошибка при сохранении:', error);
-                  alert('Произошла ошибка при сохранении профиля!');
+                  console.error('Ошибка при обновлении профиля:', error);
+                  alert('Не удалось сохранить изменения. Попробуйте обновить страницу или зайти позже.');
                 }
               }}
             >
