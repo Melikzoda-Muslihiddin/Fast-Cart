@@ -9,7 +9,9 @@ import { CartPage } from "../pages/cart/CartPage";
 import { WishlistPage } from "../pages/wishlist/WishlistPage";
 import { CheckoutPage } from "../pages/checkout/CheckoutPage";
 import AccountPage from "../pages/account/AccountPage";
-
+import { ContactPage } from "../pages/contact/ContactPage";
+import AboutPage from "../pages/about/AboutPage";
+import AllProductsPage from "../pages/product/AllProductsPage";
 
 export const router = createBrowserRouter([
   {
@@ -30,21 +32,11 @@ export const router = createBrowserRouter([
       },
       {
         path: "contact",
-        element: (
-          <div className="p-8 min-h-[50vh] flex flex-col items-center justify-center">
-            <h1 className="text-3xl font-bold mb-4">Контакты</h1>
-            <p className="text-gray-600">Заглушка для Contact Page</p>
-          </div>
-        )
+        element: <ContactPage />,
       },
       {
         path: "about",
-        element: (
-          <div className="p-8 min-h-[50vh] flex flex-col items-center justify-center">
-            <h1 className="text-3xl font-bold mb-4">О нас</h1>
-            <p className="text-gray-600">Заглушка для About Page</p>
-          </div>
-        )
+        element: <AboutPage />,
       },
       {
         path: "product/:id",
@@ -68,7 +60,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "products",
-        element: <div className="p-8 min-h-[50vh] flex flex-col items-center justify-center"><h1 className="text-3xl font-bold">All Products</h1></div>,
+        element: <AllProductsPage />,
       },
       {
         path: "*",
