@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { ProductCard, type IProduct } from '../../shared/components/ProductCard';
 
 const Accordion = ({ title, children, defaultOpen = true }: { title: string, children: React.ReactNode, defaultOpen?: boolean }) => {
@@ -21,6 +22,7 @@ const Accordion = ({ title, children, defaultOpen = true }: { title: string, chi
 };
 
 const AllProductsPage: React.FC = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('search') || '';
 
@@ -82,22 +84,24 @@ const AllProductsPage: React.FC = () => {
     <div className="max-w-[1250px] mx-auto px-4 py-10 font-poppins min-h-screen">
       {/* Breadcrumbs */}
       <div className="text-sm text-gray-500 mb-10">
-        Home <span className="mx-2">/</span> <span className="text-black font-medium">Explore Our Products</span>
+        Home <span className="mx-2">/</span> <span className="text-black font-medium">{t('allProducts.title')}</span>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Sidebar Filters */}
         <aside className="w-full lg:w-[250px] flex-shrink-0">
-          <Accordion title="Category">
+          <Accordion title={t('allProducts.filters.headings.category')}>
             {['All products', 'Electronics', 'Home & Lifestyle', 'Medicine', 'Sports & Outdoor'].map(cat => (
               <label key={cat} className="flex items-center gap-3 text-gray-600 cursor-pointer">
                 <input type="radio" name="category" className="accent-[#DB4444]" defaultChecked={cat === 'All products'} />
-                <span className={cat === 'All products' ? 'text-[#DB4444]' : ''}>{cat}</span>
+                <span className={cat === 'All products' ? 'text-[#DB4444]' : ''}>
+                  {cat === 'All products' ? t('allProducts.filters.links.allProducts') : cat}
+                </span>
               </label>
             ))}
           </Accordion>
 
-          <Accordion title="Brands">
+          <Accordion title={t('allProducts.filters.headings.brands')}>
             {['Samsung', 'Apple', 'Huawei', 'Pocco', 'Lenovo'].map(brand => (
               <label key={brand} className="flex items-center gap-3 text-gray-600 cursor-pointer">
                 <input type="checkbox" className="accent-[#DB4444] rounded" />
@@ -106,7 +110,7 @@ const AllProductsPage: React.FC = () => {
             ))}
           </Accordion>
 
-          <Accordion title="Features">
+          <Accordion title={t('allProducts.filters.headings.features')}>
             {['Metallic', 'Plastic cover', '8GB Ram', 'Super power', 'Large Memory'].map(feat => (
               <label key={feat} className="flex items-center gap-3 text-gray-600 cursor-pointer">
                 <input type="checkbox" className="accent-[#DB4444] rounded" />
@@ -115,10 +119,10 @@ const AllProductsPage: React.FC = () => {
             ))}
           </Accordion>
 
-          <Accordion title="Price range">
+          <Accordion title={t('allProducts.filters.headings.priceRange')}>
             <div className="flex items-center gap-2 mb-4">
               <div className="flex flex-col flex-1">
-                <span className="text-xs text-gray-500 mb-1">Min</span>
+                <span className="text-xs text-gray-500 mb-1">{t('allProducts.filters.priceRange.min')}</span>
                 <input 
                   type="number" 
                   value={minInput}
@@ -128,7 +132,7 @@ const AllProductsPage: React.FC = () => {
               </div>
               <span className="mt-5">-</span>
               <div className="flex flex-col flex-1">
-                <span className="text-xs text-gray-500 mb-1">Max</span>
+                <span className="text-xs text-gray-500 mb-1">{t('allProducts.filters.priceRange.max')}</span>
                 <input 
                   type="number" 
                   value={maxInput}
@@ -141,20 +145,25 @@ const AllProductsPage: React.FC = () => {
               onClick={handleApplyPrice}
               className="w-full border border-[#DB4444] text-[#DB4444] py-2 rounded hover:bg-[#DB4444] hover:text-white transition-colors"
             >
-              Apply
+              {t('allProducts.filters.priceRange.apply')}
             </button>
           </Accordion>
 
-          <Accordion title="Condition">
-            {['Any', 'Refurbished', 'Brand new', 'Old items'].map(cond => (
-              <label key={cond} className="flex items-center gap-3 text-gray-600 cursor-pointer">
-                <input type="radio" name="condition" className="accent-[#DB4444]" defaultChecked={cond === 'Any'} />
-                <span>{cond}</span>
+          <Accordion title={t('allProducts.filters.headings.condition')}>
+            {[
+              { key: 'any', label: t('allProducts.filters.condition.any') },
+              { key: 'refurbished', label: t('allProducts.filters.condition.refurbished') },
+              { key: 'brandNew', label: t('allProducts.filters.condition.brandNew') },
+              { key: 'oldItems', label: t('allProducts.filters.condition.oldItems') }
+            ].map(cond => (
+              <label key={cond.key} className="flex items-center gap-3 text-gray-600 cursor-pointer">
+                <input type="radio" name="condition" className="accent-[#DB4444]" defaultChecked={cond.key === 'any'} />
+                <span>{cond.label}</span>
               </label>
             ))}
           </Accordion>
 
-          <Accordion title="Ratings">
+          <Accordion title={t('allProducts.filters.headings.ratings')}>
             {[5, 4, 3, 2, 1].map(stars => (
               <label key={stars} className="flex items-center gap-3 text-gray-600 cursor-pointer">
                 <input type="checkbox" className="accent-[#DB4444] rounded" />
@@ -174,15 +183,15 @@ const AllProductsPage: React.FC = () => {
           <div className="flex justify-between items-center mb-8">
             <h1 className="text-xl font-medium">Products ({products.length})</h1>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-500">Sort by:</span>
+              <span className="text-sm text-gray-500">{t('allProducts.content.sort.label')}</span>
               <select 
                 value={sort}
                 onChange={(e) => { setSort(e.target.value); setPage(1); }}
                 className="border border-gray-300 rounded p-2 text-sm outline-none focus:border-[#DB4444] cursor-pointer"
               >
-                <option value="popularity">Popularity</option>
-                <option value="price_asc">Price Low-High</option>
-                <option value="price_desc">Price High-Low</option>
+                <option value="popularity">{t('allProducts.content.sort.popularity')}</option>
+                <option value="price_asc">{t('allProducts.content.sort.priceLowHigh')}</option>
+                <option value="price_desc">{t('allProducts.content.sort.priceHighLow')}</option>
               </select>
             </div>
           </div>
@@ -213,7 +222,7 @@ const AllProductsPage: React.FC = () => {
               disabled={page === 1}
               className="px-4 py-2 border rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Previous
+              {t('allProducts.content.pagination.previous')}
             </button>
             <span className="px-4 py-2 bg-[#DB4444] text-white rounded">{page}</span>
             <button 
@@ -221,7 +230,7 @@ const AllProductsPage: React.FC = () => {
               disabled={products.length === 0 || products.length < 12}
               className="px-4 py-2 border rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Next
+              {t('allProducts.content.pagination.next')}
             </button>
           </div>
         </main>

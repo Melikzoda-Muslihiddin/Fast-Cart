@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Heart, ShoppingCart, User, Menu, X, ChevronDown, LogIn, ShoppingBag, LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../shared/store/useAuthStore';
 import { useCartStore } from '../../shared/store/useCartStore';
 
 export const Header = () => {
+  const {t, i18n } = useTranslation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeLang, setActiveLang] = useState('en');
+  const [activeLang, setActiveLang] = useState(i18n.language || 'en');
   const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const langDropdownRef = useRef<HTMLDivElement>(null);
@@ -17,14 +19,15 @@ export const Header = () => {
     Используется для условного рендеринга правой панели навигации (иконки юзера/логина).
   */
   const { isAuthenticated, logout } = useAuthStore();
+  
   /*
     cartItemCount — суммарное количество единиц товара во всех позициях корзины.
-    Используем reduce чтобы сложить cartQuantity каждой позиции.
-    Пример: 3 позиции с qty [2, 12, 2] → badge покажет 16, а не 3.
+    
   */
   const cartItemCount = useCartStore((state) =>
     state.cartItems.reduce((sum, item) => sum + (item.cartQuantity || 0), 0)
   );
+  
   const navigate = useNavigate();
 
   const languages = [
@@ -32,6 +35,22 @@ export const Header = () => {
     { code: 'tj', label: 'Тоҷикӣ' },
     { code: 'ru', label: 'Русский' }
   ];
+
+  /*
+    Обновляем локальный стейт если язык изменился извне.
+  */
+  useEffect(() => {
+    setActiveLang(i18n.language);
+  }, [i18n.language]);
+
+  /*
+    Функция смены языка.
+    Вызывает i18n.changeLanguage для глобального обновления текстов в приложении.
+  */
+  const handleLanguageChange = (langCode: string) => {
+    i18n.changeLanguage(langCode);
+    setIsLangDropdownOpen(false);
+  };
 
   /*
     Промежуточный обработчик для защищенных роутов.
@@ -92,17 +111,17 @@ export const Header = () => {
         </div>
 
         <nav className="hidden lg:flex items-center gap-12">
-          <Link to="/" className="text-sm font-medium hover:underline underline-offset-4 decoration-2">Home</Link>
-          <Link to="/contact" className="text-sm font-medium hover:underline underline-offset-4 decoration-2">Contact</Link>
-          <Link to="/about" className="text-sm font-medium hover:underline underline-offset-4 decoration-2">About</Link>
-          <Link to="/signup" className="text-sm font-medium hover:underline underline-offset-4 decoration-2">Sign Up</Link>
+          <Link to="/" className="text-sm font-medium hover:underline underline-offset-4 decoration-2">{t('header.nav.home')}</Link>
+          <Link to="/contact" className="text-sm font-medium hover:underline underline-offset-4 decoration-2">{t('header.nav.contact')}</Link>
+          <Link to="/about" className="text-sm font-medium hover:underline underline-offset-4 decoration-2">{t('header.nav.about')}</Link>
+          <Link to="/signup" className="text-sm font-medium hover:underline underline-offset-4 decoration-2">{t('header.nav.signup')}</Link>
         </nav>
 
         <div className="flex items-center gap-4 sm:gap-6">
           <div className="hidden sm:flex relative items-center bg-[#F5F5F5] rounded-md px-3 py-2 w-64 text-sm">
             <input 
               type="text" 
-              placeholder="What are you looking for?" 
+              placeholder={t('header.searchPlaceholder')} 
               className="bg-transparent outline-none w-full placeholder:text-gray-500"
             />
             <Search size={20} className="text-gray-800 ml-2 cursor-pointer" />
@@ -132,18 +151,18 @@ export const Header = () => {
                 </button>
 
                 {isUserDropdownOpen && (
-                  <div className="absolute right-0 mt-3 w-56 bg-neutral-900 text-white border border-neutral-800 rounded-md shadow-2xl overflow-hidden z-50">
+                   <div className="absolute right-0 mt-3 w-56 bg-neutral-900 text-white border border-neutral-800 rounded-md shadow-2xl overflow-hidden z-50">
                     <Link to="/account" onClick={() => setIsUserDropdownOpen(false)} className="flex items-center gap-4 px-5 py-3.5 hover:bg-neutral-800 transition-colors">
-                      <User size={20} /> <span className="text-sm">Account</span>
+                      <User size={20} /> <span className="text-sm">{t('header.userMenu.account')}</span>
                     </Link>
                     <Link to="/orders" onClick={() => setIsUserDropdownOpen(false)} className="flex items-center gap-4 px-5 py-3.5 hover:bg-neutral-800 transition-colors">
-                      <ShoppingBag size={20} /> <span className="text-sm">My Order</span>
+                      <ShoppingBag size={20} /> <span className="text-sm">{t('header.userMenu.orders')}</span>
                     </Link>
                     <Link to="/wishlist" onClick={() => setIsUserDropdownOpen(false)} className="flex items-center gap-4 px-5 py-3.5 hover:bg-neutral-800 transition-colors">
-                      <Heart size={20} /> <span className="text-sm">Wishlist</span>
+                      <Heart size={20} /> <span className="text-sm">{t('header.userMenu.wishlist')}</span>
                     </Link>
                     <button onClick={handleLogout} className="w-full flex items-center gap-4 px-5 py-3.5 hover:bg-neutral-800 transition-colors text-left">
-                      <LogOut size={20} /> <span className="text-sm">Logout</span>
+                      <LogOut size={20} /> <span className="text-sm">{t('header.userMenu.logout')}</span>
                     </button>
                   </div>
                 )}
@@ -169,10 +188,7 @@ export const Header = () => {
                     <button
                       key={lang.code}
                       className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
-                      onClick={() => {
-                        setActiveLang(lang.code);
-                        setIsLangDropdownOpen(false);
-                      }}
+                      onClick={() => handleLanguageChange(lang.code)}
                     >
                       {lang.code.toUpperCase()}
                     </button>
@@ -190,18 +206,18 @@ export const Header = () => {
             <div className="flex relative items-center bg-[#F5F5F5] rounded-md px-3 py-2 w-full text-sm">
               <input 
                 type="text" 
-                placeholder="What are you looking for?" 
+                placeholder={t('header.searchPlaceholder')} 
                 className="bg-transparent outline-none w-full placeholder:text-gray-500"
               />
               <Search size={20} className="text-gray-800 ml-2" />
             </div>
-            <Link to="/" className="text-lg font-medium">Home</Link>
-            <Link to="/contact" className="text-lg font-medium">Contact</Link>
-            <Link to="/about" className="text-lg font-medium">About</Link>
-            <Link to="/signup" className="text-lg font-medium">Sign Up</Link>
+            <Link to="/" className="text-lg font-medium">{t('header.nav.home')}</Link>
+            <Link to="/contact" className="text-lg font-medium">{t('header.nav.contact')}</Link>
+            <Link to="/about" className="text-lg font-medium">{t('header.nav.about')}</Link>
+            <Link to="/signup" className="text-lg font-medium">{t('header.nav.signup')}</Link>
             {isAuthenticated ? (
               <button onClick={handleLogout} className="text-lg font-medium flex items-center gap-2 text-red-500">
-                <LogOut size={20} /> Logout
+                <LogOut size={20} /> {t('header.userMenu.logout')}
               </button>
             ) : (
               <Link to="/login" className="text-lg font-medium flex items-center gap-2">
