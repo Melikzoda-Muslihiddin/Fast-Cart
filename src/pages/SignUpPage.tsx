@@ -68,7 +68,7 @@ export const SignUpPage = () => {
 
   return (
     <div className="flex min-h-[calc(100vh-80px)] items-center justify-center px-4 py-20 font-poppins">
-      <div className="w-full max-w-[370px]">
+      <div className="w-full max-w-92.5">
         <h1 className="text-3xl font-medium mb-2">Create an account</h1>
         <p className="text-sm text-gray-600 mb-8">Enter your details below</p>
 
