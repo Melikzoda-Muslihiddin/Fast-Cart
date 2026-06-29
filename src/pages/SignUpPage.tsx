@@ -59,11 +59,11 @@ export const SignUpPage = () => {
   });
 
   const fields = [
-    { id: 'userName', label: 'Name', type: 'text' },
-    { id: 'phoneNumber', label: 'Phone number', type: 'text' },
-    { id: 'email', label: 'Email or phone number', type: 'email' },
-    { id: 'password', label: 'Password', type: 'password' },
-    { id: 'confirmPassword', label: 'Confirm Password', type: 'password' },
+    { id: 'userName',        label: 'Name',                  type: 'text',     autoComplete: 'username' },
+    { id: 'phoneNumber',     label: 'Phone number',          type: 'text',     autoComplete: 'tel' },
+    { id: 'email',           label: 'Email or phone number', type: 'email',    autoComplete: 'email' },
+    { id: 'password',        label: 'Password',              type: 'password', autoComplete: 'new-password' },
+    { id: 'confirmPassword', label: 'Confirm Password',      type: 'password', autoComplete: 'new-password' },
   ] as const;
 
   return (
@@ -91,6 +91,7 @@ export const SignUpPage = () => {
                 id={field.id}
                 name={field.id}
                 type={field.type}
+                autoComplete={field.autoComplete}
                 placeholder={field.label}
                 value={formik.values[field.id]}
                 onChange={formik.handleChange}

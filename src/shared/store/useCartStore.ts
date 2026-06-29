@@ -160,16 +160,22 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'cart-storage',
+      /*
+        migrate — выполняется при несовпадении версии схемы из localStorage.
+        Используем явный тип для persistedState, содержащий только поля-данные,
+        так как функции (addToCart и т.д.) в localStorage не сохраняются.
+        Это предотвращает ошибку TypeScript при обращении к cartItems.
+      */
       migrate: (persistedState: unknown) => {
-        const state = persistedState as CartState;
+        const state = persistedState as { cartItems?: ICartItem[]; isLoading?: boolean };
         return {
-          ...state,
           cartItems: (state.cartItems ?? []).map((item) => ({
             ...item,
             cartQuantity: typeof item.cartQuantity === 'number' && item.cartQuantity >= 1
               ? item.cartQuantity
               : 1,
           })),
+          isLoading: false,
         };
       },
       version: 1,

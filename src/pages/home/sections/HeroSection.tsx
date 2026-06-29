@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination } from 'swiper/modules';
@@ -94,16 +95,20 @@ export const HeroSection = () => {
         {!isLoading && !error && (
           <nav className="flex lg:flex-col overflow-x-auto lg:overflow-visible gap-6 lg:gap-4 pb-4 lg:pb-0 scrollbar-hide">
             {categories.slice(0, 9).map((category) => (
-              <a 
-                href="#" 
-                key={category.id} 
-                className="flex items-center justify-between text-base whitespace-nowrap lg:whitespace-normal hover:text-black hover:font-medium text-gray-800 transition-all leading-tight"
+              /*
+                Заменяем href="#" на Link с передачей categoryId через query-параметр.
+                AllProductsPage читает этот параметр в useSearchParams и сразу фильтрует товары.
+              */
+              <Link
+                key={category.id}
+                to={`/products?categoryId=${category.id}`}
+                className="flex items-center justify-between text-base whitespace-nowrap lg:whitespace-normal hover:text-[#DB4444] hover:font-medium text-gray-800 transition-all leading-tight"
               >
                 <span>{category.categoryName}</span>
                 {category.subCategories && category.subCategories.length > 0 && (
                   <ChevronRight size={16} className="hidden lg:block text-gray-800" />
                 )}
-              </a>
+              </Link>
             ))}
           </nav>
         )}

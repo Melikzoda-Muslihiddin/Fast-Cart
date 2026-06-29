@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
+import { Link } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation } from 'swiper/modules';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -88,7 +89,14 @@ export const BrowseByCategorySection = () => {
         >
           {categories.map((category) => (
             <SwiperSlide key={category.id}>
-              <div className="group flex flex-col items-center justify-center gap-4 border border-gray-200 rounded-md py-8 px-4 cursor-pointer hover:bg-[#DB4444] transition-colors duration-300 h-[150px]">
+              {/*
+                Оборачиваем карточку в Link, передавая categoryId через query-параметр.
+                AllProductsPage читает этот параметр при монтировании и сразу применяет фильтр.
+              */}
+              <Link
+                to={`/products?categoryId=${category.id}`}
+                className="group flex flex-col items-center justify-center gap-4 border border-gray-200 rounded-md py-8 px-4 cursor-pointer hover:bg-[#DB4444] transition-colors duration-300 h-[150px]"
+              >
                 <img
                   src={`${IMAGE_BASE_URL}${category.categoryImage}`}
                   alt={category.categoryName}
@@ -98,7 +106,7 @@ export const BrowseByCategorySection = () => {
                 <span className="text-sm font-medium text-center group-hover:text-white transition-colors duration-300">
                   {category.categoryName}
                 </span>
-              </div>
+              </Link>
             </SwiperSlide>
           ))}
         </Swiper>

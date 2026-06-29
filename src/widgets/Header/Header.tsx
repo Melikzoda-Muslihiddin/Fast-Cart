@@ -8,6 +8,7 @@ import { useCartStore } from '../../shared/store/useCartStore';
 export const Header = () => {
   const {t, i18n } = useTranslation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [activeLang, setActiveLang] = useState(i18n.language || 'en');
   const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
@@ -76,6 +77,22 @@ export const Header = () => {
   };
 
   /*
+    Обработчик поиска: при нажатии Enter или клике на иконку поиска
+    переходим на страницу /products с передачей search-параметра через URL.
+    Если строка пустая — переходим без фильтра.
+  */
+  const handleSearch = () => {
+    const trimmed = searchQuery.trim();
+    navigate(trimmed ? `/products?search=${encodeURIComponent(trimmed)}` : '/products');
+    setSearchQuery('');
+    setIsMobileMenuOpen(false);
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') handleSearch();
+  };
+
+  /*
     Закрываем дропдауны при клике за их пределами.
     Слушаем событие 'mousedown' на весь document — если клик был вне ref-элемента,
     закрываем соответствующий дропдаун.
@@ -122,9 +139,16 @@ export const Header = () => {
             <input 
               type="text" 
               placeholder={t('header.searchPlaceholder')} 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
               className="bg-transparent outline-none w-full placeholder:text-gray-500"
             />
-            <Search size={20} className="text-gray-800 ml-2 cursor-pointer" />
+            <Search
+              size={20}
+              className="text-gray-800 ml-2 cursor-pointer hover:text-[#DB4444] transition-colors"
+              onClick={handleSearch}
+            />
           </div>
 
           <div className="flex items-center gap-4">
@@ -207,9 +231,16 @@ export const Header = () => {
               <input 
                 type="text" 
                 placeholder={t('header.searchPlaceholder')} 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
                 className="bg-transparent outline-none w-full placeholder:text-gray-500"
               />
-              <Search size={20} className="text-gray-800 ml-2" />
+              <Search
+                size={20}
+                className="text-gray-800 ml-2 cursor-pointer hover:text-[#DB4444] transition-colors"
+                onClick={handleSearch}
+              />
             </div>
             <Link to="/" className="text-lg font-medium">{t('header.nav.home')}</Link>
             <Link to="/contact" className="text-lg font-medium">{t('header.nav.contact')}</Link>

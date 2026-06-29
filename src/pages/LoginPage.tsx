@@ -90,6 +90,7 @@ export const LoginPage = () => {
               id="userName"
               name="userName"
               type="text"
+              autoComplete="username"
               placeholder="Enter your User Name"
               value={formik.values.userName}
               onChange={formik.handleChange}
@@ -107,6 +108,7 @@ export const LoginPage = () => {
                 id="password"
                 name="password"
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
                 placeholder="Password"
                 value={formik.values.password}
                 onChange={formik.handleChange}

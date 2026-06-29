@@ -3,6 +3,7 @@ import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import {jwtDecode} from 'jwt-decode';
 import {useAuthStore} from '../../shared/store/useAuthStore';
 
 /**
@@ -27,9 +28,6 @@ export default function AccountPage() {
   const { token } = useAuthStore(); // Получаем токен из глобального хранилища (zustand)
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  
-  // Твой реальный ID (захардкожен согласно структуре проекта)
-  const USER_ID = 'ee81dbfe-739a-41b3-a79b-6c5a64a5ce24';
   
   const [userData, setUserData] = useState({
     firstName: '',
@@ -56,7 +54,17 @@ export default function AccountPage() {
       try {
         setIsLoading(true);
         
-        const response = await axios.get(`https://store-api.softclub.tj/UserProfile/get-user-profile-by-id?id=${USER_ID}`, {
+        // Декодируем токен, чтобы получить ID пользователя
+        const decodedToken: any = jwtDecode(token);
+        // В .NET Core claim ID обычно лежит в nameidentifier
+        const userId = decodedToken.Id || decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] || decodedToken.sub;
+
+        if (!userId) {
+          console.error("Не удалось извлечь UserId из токена.");
+          return;
+        }
+
+        const response = await axios.get(`https://store-api.softclub.tj/UserProfile/get-user-profile-by-id?id=${userId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -231,13 +239,13 @@ export default function AccountPage() {
                     <h3 className="text-lg font-medium mb-4">Password Changes</h3>
                     <div className="space-y-4">
                       <div>
-                        <Field name="currentPassword" type="password" placeholder="Current Password" className="w-full bg-[#F5F5F5] border-none rounded p-3 outline-none focus:ring-1 focus:ring-[#DB4444]" />
+                        <Field name="currentPassword" type="password" autoComplete="current-password" placeholder="Current Password" className="w-full bg-[#F5F5F5] border-none rounded p-3 outline-none focus:ring-1 focus:ring-[#DB4444]" />
                       </div>
                       <div>
-                        <Field name="newPassword" type="password" placeholder="New Password" className="w-full bg-[#F5F5F5] border-none rounded p-3 outline-none focus:ring-1 focus:ring-[#DB4444]" />
+                        <Field name="newPassword" type="password" autoComplete="new-password" placeholder="New Password" className="w-full bg-[#F5F5F5] border-none rounded p-3 outline-none focus:ring-1 focus:ring-[#DB4444]" />
                       </div>
                       <div>
-                        <Field name="confirmNewPassword" type="password" placeholder="Confirm New Password" className="w-full bg-[#F5F5F5] border-none rounded p-3 outline-none focus:ring-1 focus:ring-[#DB4444]" />
+                        <Field name="confirmNewPassword" type="password" autoComplete="new-password" placeholder="Confirm New Password" className="w-full bg-[#F5F5F5] border-none rounded p-3 outline-none focus:ring-1 focus:ring-[#DB4444]" />
                         <ErrorMessage name="confirmNewPassword" component="div" className="text-red-500 text-xs mt-1" />
                       </div>
                     </div>
